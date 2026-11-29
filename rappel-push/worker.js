@@ -53,7 +53,8 @@ async function vapid(ep, env) {
 async function pousser(ep, env) {
   return fetch(ep, {
     method: 'POST',
-    headers: { TTL: '7200', Urgency: 'high', Topic: 'rappel-agenda', Authorization: await vapid(ep, env) },
+    // TTL 48 h : téléphone éteint ou sans réseau à 18h, le rappel arrive au rallumage (Topic : un seul en attente)
+    headers: { TTL: '172800',Urgency: 'high', Topic: 'rappel-agenda', Authorization: await vapid(ep, env) },
     body: '',
   });
 }

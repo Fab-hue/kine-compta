@@ -62,10 +62,17 @@ function lireBase() {
   });
 }
 
-async function faut_il_rappeler() {
-  const d = new Date();
-  if (d.getDay() === 0 || d.getDay() === 6) return false;
-  const jour = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+// Le push reste valable 48 h : téléphone éteint à 18h, il arrive au rallumage. Le rappel porte alors sur le dernier
+// jour ouvré dont 18h est passé (hier, ou vendredi si on est le week-end), pas sur la journée en cours.
+function jourDuRappel(d = new Date()) {
+  const j = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const ouvre = () => j.getDay() !== 0 && j.getDay() !== 6;
+  const retard = !(ouvre() && d.getHours() >= 18);
+  if (retard) do { j.setDate(j.getDate() - 1); } while (!ouvre());
+  return { jour: `${j.getFullYear()}-${p2(j.getMonth() + 1)}-${p2(j.getDate())}`, retard, nom: j.toLocaleDateString('fr-BE', { weekday: 'long' }) };
+}
+
+async function faut_il_rappeler(jour) {
   let db;
   try { db = await lireBase(); } catch { return true; } // pas de base : rien de noté
   try {
@@ -95,9 +102,10 @@ async function estUnTest() {
 self.addEventListener('push', (e) => {
   e.waitUntil((async () => {
     const test = await estUnTest().catch(() => false);
-    if (!test && !(await faut_il_rappeler().catch(() => true))) return;
+    const r = jourDuRappel();
+    if (!test && !(await faut_il_rappeler(r.jour).catch(() => true))) return;
     await self.registration.showNotification('Kiné Compta', {
-      body: test ? 'Test réussi : le rappel de 18h arrivera même app fermée.' : 'Il est 18h : pense à remplir l\'agenda du jour.',
+      body: test ? 'Test réussi : le rappel de 18h arrivera même app fermée.' : r.retard ? `Rappel : l'agenda de ${r.nom} n'est pas rempli.` : 'Il est 18h : pense à remplir l\'agenda du jour.',
       icon: url('icon-192.png'), tag: 'rappel-agenda',
     });
   })());
