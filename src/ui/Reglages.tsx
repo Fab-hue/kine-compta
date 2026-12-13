@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ecrireReglages, exporterSauvegarde, importerSauvegarde, REGLAGES_DEFAUT, supprimer, tous, type Reglages } from '../lib/db';
+import Synchro from './Synchro';
 import { MOIS, NumInput, type Donnees } from './common';
 import { icsRappel, isoLocal, notifier } from '../lib/rappel';
 import { abonnementPush, activerPush, pushDisponible, testerPush } from '../lib/push';
@@ -181,6 +182,11 @@ export default function ReglagesTab({ d }: { d: Donnees }) {
         <button onClick={telechargerIcs}>Ajouter à l'agenda du téléphone (.ics)</button>{' '}
         <a className="bouton" href={lienGoogle} target="_blank" rel="noopener noreferrer">Ajouter à Google Agenda</a>
         <p className="aide">iPhone : fichier .ics. Android : Google Agenda (le lien n'envoie que le titre du rappel et l'heure).</p>
+      </section>
+
+      <section className="carte">
+        <h2>Synchroniser mes deux appareils</h2>
+        <Synchro d={d} />
       </section>
 
       <section className="carte">

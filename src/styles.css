@@ -173,3 +173,7 @@ dialog.fiche::backdrop { background: rgba(0, 0, 0, 0.4); }
 .suivi-statut small { font-weight: 400; font-size: 0.75rem; }
 .suivi-statut.paye { background: #e6f4ea; border-color: #2e7d32; color: #1b5e20; }
 .suivi-statut.arecevoir { background: #fdecea; border-color: #b3261e; color: #8c1d18; }
+.synchro { border: 1px solid var(--bord); border-radius: 8px; padding: 10px; margin: 10px 0; }
+.synchro h3 { margin: 0 0 4px; font-size: 1rem; }
+.synchro-boutons { display: flex; flex-wrap: wrap; gap: 8px; }
+.synchro-boutons .bouton, .synchro-boutons button { flex: 1 1 200px; text-align: center; }

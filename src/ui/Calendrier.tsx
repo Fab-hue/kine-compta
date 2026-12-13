@@ -6,6 +6,7 @@ import {
 } from '../lib/creneaux';
 import { eur, formatDate, libelleMois, type Donnees } from './common';
 import ImportAgenda from './ImportAgenda';
+import Synchro from './Synchro';
 import ImportCapture from './ImportCapture';
 
 const PX_PAR_CRENEAU = 48; // hauteur d'un créneau de 30 min : 2 lignes lisibles + zone tactile confortable
@@ -398,6 +399,7 @@ export default function Calendrier({ d }: { d: Donnees }) {
         </div>
         <p className="aide">Clique sur un créneau pour noter le patient et le paiement, ou le fusionner avec le précédent / le suivant.</p>
         <ImportCapture d={d} jourAffiche={pivot} onDate={(j) => { setPivot(j); setVue('jour'); }} />
+        <Synchro d={d} />
         <ImportAgenda d={d} onDate={setPivot} />
       </section>
 
