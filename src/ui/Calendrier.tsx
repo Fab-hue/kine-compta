@@ -5,6 +5,7 @@ import {
   resumeMois, separer, supplementsDe, type Creneau, type Mode, type ParamsPatient, type Pathologie, type Statut, type Supplement,
 } from '../lib/creneaux';
 import { eur, formatDate, libelleMois, type Donnees } from './common';
+import ImportAgenda from './ImportAgenda';
 import ImportCapture from './ImportCapture';
 
 const PX_PAR_CRENEAU = 48; // hauteur d'un créneau de 30 min : 2 lignes lisibles + zone tactile confortable
@@ -397,6 +398,7 @@ export default function Calendrier({ d }: { d: Donnees }) {
         </div>
         <p className="aide">Clique sur un créneau pour noter le patient et le paiement, ou le fusionner avec le précédent / le suivant.</p>
         <ImportCapture d={d} jourAffiche={pivot} onDate={(j) => { setPivot(j); setVue('jour'); }} />
+        <ImportAgenda d={d} onDate={setPivot} />
       </section>
 
       <section className="carte">
