@@ -11,13 +11,13 @@ export type Supplement = 'bilan' | 'rapport' | 'prestation';
  * Codes INAMI d'une séance (cabinet / domicile), fiche INAMI du 01-07-2026.
  * Les codes de début de série (567011 courante 1 à 9, 567276 FA 1 à 20) ont les mêmes montants.
  */
-export const PATHOLOGIES: Record<Pathologie, { libelle: string; court: string; cabinet: string; domicile: string }> = {
-  courant: { libelle: 'Courante', court: 'Cour.', cabinet: '560011', domicile: '560313' },
-  fa: { libelle: 'FA', court: 'FA', cabinet: '563010', domicile: '563312' },
-  fb: { libelle: 'FB (1 à 60)', court: 'FB', cabinet: '563614', domicile: '563916' },
-  fb60: { libelle: 'FB plus de 60 (61 à 80)', court: 'FB+60', cabinet: '564270', domicile: '564336' },
-  e: { libelle: 'Liste E', court: 'E', cabinet: '560652', domicile: '561013' },
-  perinatal: { libelle: 'Périnatale', court: 'Péri.', cabinet: '561595', domicile: '561654' },
+export const PATHOLOGIES: Record<Pathologie, { libelle: string; court: string; cabinet: string; domicile: string; deplacement: string }> = {
+  courant: { libelle: 'Courante', court: 'Cour.', cabinet: '560011', domicile: '560313', deplacement: '639170' },
+  fa: { libelle: 'FA', court: 'FA', cabinet: '563010', domicile: '563312', deplacement: '639192' },
+  fb: { libelle: 'FB (1 à 60)', court: 'FB', cabinet: '563614', domicile: '563916', deplacement: '639155' },
+  fb60: { libelle: 'FB plus de 60 (61 à 80)', court: 'FB+60', cabinet: '564270', domicile: '564336', deplacement: '639155' },
+  e: { libelle: 'Liste E', court: 'E', cabinet: '560652', domicile: '561013', deplacement: '639133' },
+  perinatal: { libelle: 'Périnatale', court: 'Péri.', cabinet: '561595', domicile: '561654', deplacement: '639170' },
 };
 
 export interface DefSupplement {
@@ -188,6 +188,12 @@ export function lignesCreneau(c: Creneau, conventionne = true): LigneMontant[] {
   const code = codeCreneau(c);
   const t = findTarif(code);
   if (t) lignes.push({ libelle: 'Séance', code, montants: calculer(t, profil) });
+  if (c.domicile) {
+    // indemnité forfaitaire de déplacement (1,19 €), une par séance à domicile
+    const cd = PATHOLOGIES[c.pathologie ?? 'courant'].deplacement;
+    const td = findTarif(cd);
+    if (td) lignes.push({ libelle: 'Déplacement', code: cd, montants: calculer(td, profil) });
+  }
   for (const s of supplementsDe(c.pathologie)) {
     if (!c.supplements?.includes(s.id)) continue;
     const ts = findTarif(s[lieu]);

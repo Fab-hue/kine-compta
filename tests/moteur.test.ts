@@ -263,19 +263,21 @@ describe('montants des créneaux', () => {
     expect(codeCreneau({ pathologie: 'fa', domicile: true })).toBe('563312');
     expect(montantCreneau({ ...base, bim: true })).toMatchObject({ patient: 2.5, mutuelle: 29.14 });
     expect(montantCreneau(base)).toMatchObject({ patient: 6.25, mutuelle: 25.39 });
-    expect(montantCreneau({ ...base, bim: true, pathologie: 'fa', domicile: true })).toMatchObject({ patient: 2, mutuelle: 32.81 });
+    expect(montantCreneau({ ...base, bim: true, pathologie: 'fa', domicile: true })).toMatchObject({ patient: 2.47, mutuelle: 33.53 });
+    // domicile courante : 560313 (34,81) + déplacement 639170 (1,19, non remboursé) = 36 €
+    expect(montantCreneau({ ...base, domicile: true })).toMatchObject({ honoraires: 36, patient: 7.44, mutuelle: 28.56 });
     expect(montantCreneau({ ...base, mode: 'totalite', pathologie: 'e', bim: true })).toMatchObject({ patient: 31.64, mutuelle: 0, intervention: 30.26 });
     expect(montantCreneau({ ...base, mode: 'totalite' })).toMatchObject({ patient: 31.64, intervention: 25.39 });
     expect(codeCreneau({ pathologie: 'fb60' })).toBe('564270');
     expect(codeCreneau({ pathologie: 'perinatal', domicile: true })).toBe('561654');
-    expect(montantCreneau({ ...base, pathologie: 'fb60', domicile: true })).toMatchObject({ honoraires: 29.53, patient: 5.5, mutuelle: 24.03 });
+    expect(montantCreneau({ ...base, pathologie: 'fb60', domicile: true })).toMatchObject({ honoraires: 30.72, patient: 6.51, mutuelle: 24.21 });
     expect(montantCreneau({ ...base, statut: undefined })).toBeNull();
   });
   it('bilan, rapport, prestation E', () => {
     const fa = { ...base, pathologie: 'fa' as const, supplements: ['rapport' as const] };
     expect(lignesCreneau(fa).map((l) => l.code)).toEqual(['563010', '563076']);
     expect(montantCreneau(fa)).toMatchObject({ honoraires: 66.26, patient: 6.37, mutuelle: 59.89 });
-    expect(montantCreneau({ ...base, supplements: ['bilan'], domicile: true })).toMatchObject({ honoraires: 42.19, mutuelle: 35.94 });
+    expect(montantCreneau({ ...base, supplements: ['bilan'], domicile: true })).toMatchObject({ honoraires: 43.38, mutuelle: 35.94 });
     const e = { ...base, pathologie: 'e' as const, bim: true, supplements: ['prestation' as const, 'rapport' as const] };
     expect(lignesCreneau(e).map((l) => l.code)).toEqual(['560652', '560711', '560696']);
     expect(montantCreneau(e)).toMatchObject({ patient: r(1.38 + 0.87 + 1), mutuelle: r(30.26 + 33.75 + 6.44) });
