@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ecrireReglages, exporterSauvegarde, importerSauvegarde, REGLAGES_DEFAUT, supprimer, tous, type Reglages } from '../lib/db';
+import { ecrireReglages, exporterSauvegarde, importerSauvegarde, lireTombes, REGLAGES_DEFAUT, supprimerBrut, supprimerTombe, tous, type Reglages } from '../lib/db';
 import Synchro from './Synchro';
 import { MOIS, NumInput, type Donnees } from './common';
 import { icsRappel, isoLocal, notifier } from '../lib/rappel';
@@ -39,8 +39,9 @@ export default function ReglagesTab({ d }: { d: Donnees }) {
     if (!confirm('Effacer TOUTES les données (patients, séances, agenda, tickets, banque, réglages) de cet appareil ? Cette action est définitive.')) return;
     if (!confirm('Dernière confirmation : tout effacer ?')) return;
     for (const s of ['patients', 'seances', 'tickets', 'dispatchs', 'mouvements', 'creneaux'] as const) {
-      for (const x of await tous(s)) await supprimer(s, x.id);
+      for (const x of await tous(s)) await supprimerBrut(s, x.id); // pas de pierre tombale : n'efface pas l'autre appareil
     }
+    for (const t of await lireTombes()) await supprimerTombe(t.cle);
     await ecrireReglages(REGLAGES_DEFAUT);
     await d.recharger();
     setMsg('Toutes les données ont été effacées.');

@@ -126,6 +126,7 @@ export async function enregistrerBrut<S extends Store>(s: S, v: Schema[S]['value
 }
 export const supprimerBrut = async (s: Store, id: string) => (await db).delete(s, id);
 export const lireTombes = async () => (await db).getAll('supprimes');
+export const supprimerTombe = async (cle: string) => (await db).delete('supprimes', cle);
 export const ecrireTombe = async (t: Tombe) => (await db).put('supprimes', t);
 
 /** Enregistre et date la modification (pour la fusion entre appareils). */
