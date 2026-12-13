@@ -166,6 +166,12 @@ export function planifierSync(f: FichierSync, local: Local): PlanSync {
       const l = courant[s].get(k);
       if (l && !effaces.has(kk)) {
         if (canon(l) === canon(x)) { plan.identiques++; continue; }
+        // créneau d'ici sans statut (ex. rendez-vous importé d'un agenda) et même plage, même patient : le fichier le complète
+        if (s === 'creneaux' && complete(l, x)) {
+          plan.maj.push({ store: s, x, avant: l });
+          apres.set(k, x as unknown as Creneau);
+          continue;
+        }
         const mi = ts(x), ml = ts(l);
         if (mi === 0 && ml === 0) { plan.conflits.push({ store: s, x, raison: 'différent des deux côtés, sans date de modification : version de cet appareil gardée' }); continue; }
         if (mi === ml) { plan.conflits.push({ store: s, x, raison: 'modifié en même temps des deux côtés : version de cet appareil gardée' }); continue; }
@@ -183,6 +189,14 @@ export function planifierSync(f: FichierSync, local: Local): PlanSync {
     }
   }
   return plan;
+}
+
+/** Le créneau reçu `x` ajoute le statut à un créneau `l` d'ici encore vierge (même plage, même patient, rien noté). */
+function complete(l: Rec, x: Rec): boolean {
+  const c = l as unknown as Creneau;
+  const r = x as unknown as Creneau;
+  const nom = (p?: string) => (p ?? '').trim().toLowerCase();
+  return !c.statut && !!r.statut && !c.commentaire?.trim() && c.debut === r.debut && c.fin === r.fin && nom(c.patient) === nom(r.patient) && !!nom(c.patient);
 }
 
 function chevauche(apres: Map<string, Creneau>, x: Rec, id: string): boolean {

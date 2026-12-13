@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { totauxCreneauxParMois, type Creneau } from '../src/lib/creneaux';
 import { construireFichier, estAncienFormat, ilYA, lireFichierSync, nomAppareil, nomFichier, planifierAncienFormat, planifierSync, type Local, type Rec } from '../src/lib/sync';
 
 const vide = (): Local => ({ donnees: { creneaux: [], profils: [], patients: [], seances: [], tickets: [], dispatchs: [], mouvements: [] }, tombes: [] });
@@ -22,7 +23,7 @@ describe('fusion entre appareils', () => {
   });
   it('sans date des deux côtés et contenu différent : version locale gardée, listée', () => {
     const a = vide(); a.donnees.creneaux = [cr('2026-08-17', 540, 570, { statut: 'paye' })];
-    const b = vide(); b.donnees.creneaux = [cr('2026-08-17', 540, 570)];
+    const b = vide(); b.donnees.creneaux = [cr('2026-08-17', 540, 570, { statut: 'arecevoir' })];
     const p = planifierSync(envoi(a), b);
     expect(p.conflits).toHaveLength(1);
     expect(p.maj).toHaveLength(0);
@@ -49,6 +50,29 @@ describe('fusion entre appareils', () => {
     const p = planifierSync(envoi(a), b);
     expect(p.ajouts).toHaveLength(0);
     expect(p.conflits).toHaveLength(1);
+  });
+  it('un créneau local sans statut est complété par le fichier, jamais un créneau déjà noté', () => {
+    const ici = vide(); ici.donnees.creneaux = [cr('2026-08-17', 540, 570, { modifie: 900 })];
+    const recu = vide(); recu.donnees.creneaux = [cr('2026-08-17', 540, 570, { statut: 'paye', mode: 'tiers', modifie: 1 })];
+    expect(planifierSync(envoi(recu), ici).maj).toHaveLength(1);
+    // déjà noté ici (même plus ancien côté fichier) : gardé
+    ici.donnees.creneaux = [cr('2026-08-17', 540, 570, { statut: 'arecevoir', modifie: 900 })];
+    const p = planifierSync(envoi(recu), ici);
+    expect(p.maj).toHaveLength(0);
+    expect(p.plusAnciens).toBe(1);
+    // autre patient ou commentaire ici : pas de complément
+    ici.donnees.creneaux = [cr('2026-08-17', 540, 570, { modifie: 900, patient: 'TEST Bob' })];
+    expect(planifierSync(envoi(recu), ici).maj).toHaveLength(0);
+    ici.donnees.creneaux = [cr('2026-08-17', 540, 570, { modifie: 900, commentaire: 'note' })];
+    expect(planifierSync(envoi(recu), ici).maj).toHaveLength(0);
+  });
+  it('totaux : séance courante 31,64, domicile 36, bilan +7,38', () => {
+    const base = { statut: 'paye' as const, mode: 'tiers' as const, pathologie: 'courant' as const };
+    const mk = (id: string, x: Partial<Creneau> = {}): Creneau => ({ id: `2026-03-${id}`, date: `2026-03-${id.slice(0, 2)}`, debut: 480, fin: 510, ...base, ...x });
+    const cs = [mk('02|08:00'), mk('03|08:00', { domicile: true }), mk('04|08:00', { supplements: ['bilan'] })];
+    const m = totauxCreneauxParMois(cs, 2026)[2];
+    expect(m.nbSeances).toBe(3);
+    expect(m.virements).toBeCloseTo(31.64 + 36 + 31.64 + 7.38, 2);
   });
   it('profils par nom, photos de tickets exclues', () => {
     const a = vide(); a.donnees.profils = [{ nom: 'TEST Alice', bim: true, modifie: 3 }]; a.donnees.tickets = [{ id: 't', photo: new Blob(['x']), montant: 3, modifie: 1 }];
